@@ -27,4 +27,73 @@ chart.addEventListener('pointerdown',e=>{chart.setPointerCapture(e.pointerId);po
 $('market').onchange=marketChanged;$('symbol').onchange=e=>chooseSymbol(e.target.value);$('timeframes').querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>{tf=b.dataset.tf;document.querySelectorAll('[data-tf]').forEach(x=>x.classList.toggle('active',x===b));seed()});$('refresh').onclick=seed;$('resetView').onclick=()=>{offset=0;visible=65;crosshair=null;draw()};$('openIndicators').onclick=()=>{$('indicatorModal').classList.add('open');renderIndicators()};$('closeModal').onclick=()=>$('indicatorModal').classList.remove('open');$('buy').onclick=()=>openPosition('BUY');$('sell').onclick=()=>openPosition('SELL');$('closeAll').onclick=closeAll;window.addEventListener('resize',draw);marketChanged();updateAccount();renderIndicators();
 setInterval(()=>{let p=candles.at(-1).c,vol=stepSize(),o=p,c=o+rand(-vol*.35,vol*.35);candles.push({o,h:Math.max(o,c)+rand(vol*.05,vol*.25),l:Math.min(o,c)-rand(vol*.05,vol*.25),c,v:rand(100,1200),t:Date.now()});if(candles.length>300)candles.shift();base=c;draw();let now=Date.now();positions.forEach((p,i)=>{if(p.duration&&now-p.opened>=p.duration*60000){closePosition(i)}})},3500);
 })();
-</script></body></html>
+</script>
+<!-- RAVQENTRA CANDLE COUNTDOWN -->
+<div id="candleTimer" style="
+  position:fixed;
+  top:90px;
+  right:15px;
+  z-index:9999;
+  background:#172033;
+  color:#00e5a0;
+  padding:9px 14px;
+  border:1px solid #34445e;
+  border-radius:8px;
+  font-size:18px;
+  font-weight:bold;
+  font-family:monospace;">
+  00:00
+</div>
+
+<script>
+(function () {
+  const timer = document.getElementById("candleTimer");
+
+  const durations = {
+    "1m": 60,
+    "5m": 300,
+    "15m": 900,
+    "1h": 3600,
+    "4h": 14400,
+    "1D": 86400
+  };
+
+  function updateCandleTimer() {
+    const timeframe = window.currentTimeframe || "1m";
+    const duration = durations[timeframe] || 60;
+
+    const now = Math.floor(Date.now() / 1000);
+    const remaining = duration - (now % duration);
+
+    const days = Math.floor(remaining / 86400);
+    const hours = Math.floor((remaining % 86400) / 3600);
+    const minutes = Math.floor((remaining % 3600) / 60);
+    const seconds = remaining % 60;
+
+    const pad = n => String(n).padStart(2, "0");
+
+    if (duration === 60) {
+      timer.textContent = pad(seconds);
+    } else if (duration < 3600) {
+      timer.textContent = pad(minutes) + ":" + pad(seconds);
+    } else if (duration < 86400) {
+      timer.textContent = pad(hours) + ":" + pad(minutes) + ":" + pad(seconds);
+    } else {
+      timer.textContent = pad(days) + ":" + pad(hours) + ":" + pad(minutes) + ":" + pad(seconds);
+    }
+  }
+document.querySelectorAll("#timeframes button[data-tf]").forEach(button => {
+  button.addEventListener("click", () => {
+    window.currentTimeframe = button.dataset.tf;
+    updateCandleTimer();
+  });
+});
+
+updateCandleTimer();
+setInterval(updateCandleTimer, 1000);
+  
+})();
+</script>
+<!-- END CANDLE COUNTDOWN --></body>
+</html>
+
